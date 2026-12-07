@@ -23,7 +23,7 @@ A GitHub Packages copy of the npm package is also published as `@alfpricot/tree-
 
 ### Requirements
 
-- Node.js 24 for building and testing from a checkout (`.nvmrc`).
+- Node.js 26 for building and testing from a checkout (`.nvmrc`).
 - Rust 1.85 or newer (`rust-version` in `Cargo.toml`).
 - A C compiler. The Rust build script and `node-gyp` both compile `src/parser.c`.
 
