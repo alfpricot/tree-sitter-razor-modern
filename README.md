@@ -60,6 +60,7 @@ The C# rules come from `tree-sitter-c-sharp` 0.24.0. If you are upgrading from a
 - `..` inside a list pattern is a `slice_pattern`.
 - `preproc_if`, `preproc_elif`, and `preproc_else` have a `body` field, used when the conditional supplies the block or arrow body of a member.
 - Compound assignment operators such as `operator +=` can be declared, and a null-conditional access such as `a?[0]` can be assigned to.
+- Untyped lambda parameters can take modifiers, as in `(ref x, out y) => 1`. Such a list has no `parameter_list` node: the `parameters` field of `lambda_expression` repeats over the modifiers, parameters, and punctuation.
 
 No node type was removed or renamed.
 
