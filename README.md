@@ -23,7 +23,7 @@ A GitHub Packages copy of the npm package is also published as `@alfpricot/tree-
 
 ### Requirements
 
-- Node.js 24 for building and testing from a checkout (`.nvmrc`).
+- Node.js 26 for building and testing from a checkout (`.nvmrc`).
 - Rust 1.85 or newer (`rust-version` in `Cargo.toml`).
 - A C compiler. The Rust build script and `node-gyp` both compile `src/parser.c`.
 
@@ -51,6 +51,18 @@ const tree = parser.parse('<p>@DateTime.Now</p>');
 ```
 
 The Rust crate also exports `NODE_TYPES`, `HIGHLIGHTS_QUERY`, and `INJECTIONS_QUERY`. [docs/SYNTAX.md](docs/SYNTAX.md) lists the Razor constructs the grammar covers, and [ARCHITECTURE.md](ARCHITECTURE.md) describes how the repository is laid out.
+
+## C# node types
+
+The C# rules come from `tree-sitter-c-sharp` 0.24.0. If you are upgrading from a release built on 0.23, these are the changes your queries may care about:
+
+- C# 14 extension blocks parse as `extension_declaration`, holding a `receiver_parameter` and an `extension_body`.
+- `..` inside a list pattern is a `slice_pattern`.
+- `preproc_if`, `preproc_elif`, and `preproc_else` have a `body` field, used when the conditional supplies the block or arrow body of a member.
+- Compound assignment operators such as `operator +=` can be declared, and a null-conditional access such as `a?[0]` can be assigned to.
+- Untyped lambda parameters can take modifiers, as in `(ref x, out y) => 1`. Such a list has no `parameter_list` node: the `parameters` field of `lambda_expression` repeats over the modifiers, parameters, and punctuation.
+
+No node type was removed or renamed.
 
 ## How to contribute
 
