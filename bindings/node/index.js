@@ -15,7 +15,7 @@ try {
   const nodeTypes = await import(`${root}/src/node-types.json`, { with: { type: 'json' } });
   binding.nodeTypeInfo = nodeTypes.default;
 } catch {
-  // node-types.json is optional; nodeTypeInfo stays unset if it's missing.
+  // the published package always ships node-types.json; a copy without it leaves nodeTypeInfo unset.
 }
 
 const queries = [
