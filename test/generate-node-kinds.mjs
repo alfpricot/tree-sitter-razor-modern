@@ -23,10 +23,10 @@ for (const node of nodeTypes) {
 }
 
 const kinds = [...new Set(nodeTypes.filter((node) => node.named).map((node) => node.type))]
-  .sort()
+  .toSorted()
   .map((kind) => {
     const fields = fieldsByKind.get(kind);
-    return fields ? `${kind}{${[...fields].sort().join(',')}}` : kind;
+    return fields ? `${kind}{${[...fields].toSorted().join(',')}}` : kind;
   });
 
 writeFileSync(`${repoRoot}test/node-kinds.txt`, `${kinds.join('\n')}\n`);
