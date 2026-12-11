@@ -1,7 +1,8 @@
 # gala release configuration. gala bumps the version from Conventional
-# Commits in Cargo.toml, package.json, and tree-sitter.json together,
-# refreshes the lockfiles, regenerates the parser, and tags the release
-# commit, which is exactly what release.yml publishes.
+# Commits in Cargo.toml, package.json, tree-sitter.json, and
+# pyproject.toml together, refreshes the lockfiles, regenerates the
+# parser, and tags the release commit, which is exactly what release.yml
+# publishes.
 kind = "app"
 manager = "cargo"
 # release.yml publishes to crates.io and npm itself, so gala stops after tagging.
@@ -27,3 +28,15 @@ key = "version"
 [[versionFile]]
 path = "tree-sitter.json"
 key = "metadata.version"
+
+[[versionFile]]
+path = "pyproject.toml"
+key = "project.version"
+
+# The root Go module is tagged with the app's own v<version> tag. Declaring
+# it makes gala refuse a release that crosses a major version while go.mod's
+# module path lacks the matching /v<major> suffix, since the module proxy
+# rejects such a tag. Rename the module, its imports, and the README path in
+# the pull request that makes the breaking change.
+[[goModule]]
+path = "."

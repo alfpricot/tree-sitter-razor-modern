@@ -3,7 +3,7 @@
 [![Verify](https://github.com/alfpricot/tree-sitter-razor-modern/actions/workflows/verify.yml/badge.svg?branch=dev)](https://github.com/alfpricot/tree-sitter-razor-modern/actions/workflows/verify.yml)
 [![crates.io](https://img.shields.io/crates/v/tree-sitter-razor-modern.svg)](https://crates.io/crates/tree-sitter-razor-modern)
 
-A [tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for ASP.NET Core Razor markup (`.cshtml` and `.razor`), with Rust and Node bindings. It is a maintained fork of [`tris203/tree-sitter-razor`](https://github.com/tris203/tree-sitter-razor), licensed under MIT. Embedded C# is parsed by the C# grammar's own rules, so node kinds inside code blocks match `tree-sitter-c-sharp`.
+A [tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for ASP.NET Core Razor markup (`.cshtml` and `.razor`), with Rust, Node, Python, and Go bindings. It is a maintained fork of [`tris203/tree-sitter-razor`](https://github.com/tris203/tree-sitter-razor), licensed under MIT. Embedded C# is parsed by the C# grammar's own rules, so node kinds inside code blocks match `tree-sitter-c-sharp`.
 
 ## Installation
 
@@ -21,11 +21,29 @@ npm install tree-sitter-razor-modern
 
 A GitHub Packages copy of the npm package is also published as `@alfpricot/tree-sitter-razor-modern`. Prebuilt native addons ship for Linux and Windows, so an install on those platforms needs no C toolchain. Other platforms compile the committed parser from source.
 
+Python:
+
+```sh
+pip install tree-sitter-razor-modern
+```
+
+The Python package is published to PyPI from the first release with PyPI publishing enabled; until then, install from a checkout with `pip install .`. Install it with the `core` extra (`pip install "tree-sitter-razor-modern[core]"`) to also pull in `tree-sitter~=0.25`.
+
+Go:
+
+```sh
+go get github.com/alfpricot/tree-sitter-razor-modern@latest
+```
+
+This works from the first release tag that contains `go.mod`, since Go reads modules straight from the repository tags. The package lives in `bindings/go`.
+
 ### Requirements
 
 - Node.js 26 for building and testing from a checkout (`.nvmrc`).
 - Rust 1.85 or newer (`rust-version` in `Cargo.toml`).
-- A C compiler. The Rust build script and `node-gyp` both compile `src/parser.c`.
+- Python 3.11 or newer for the Python binding.
+- Go 1.26 or newer and cgo for the Go binding.
+- A C compiler. The Rust build script, `node-gyp`, the Python build, and cgo all compile `src/parser.c`.
 
 ## Usage
 
@@ -50,7 +68,31 @@ parser.setLanguage(Language);
 const tree = parser.parse('<p>@DateTime.Now</p>');
 ```
 
-The Rust crate also exports `NODE_TYPES`, `HIGHLIGHTS_QUERY`, and `INJECTIONS_QUERY`. [docs/SYNTAX.md](docs/SYNTAX.md) lists the Razor constructs the grammar covers, and [ARCHITECTURE.md](ARCHITECTURE.md) describes how the repository is laid out.
+Python:
+
+```python
+import tree_sitter_razor_modern as grammar
+from tree_sitter import Language, Parser
+
+parser = Parser(Language(grammar.language()))
+tree = parser.parse(b"<p>@DateTime.Now</p>")
+```
+
+Go:
+
+```go
+import (
+	tree_sitter "github.com/tree-sitter/go-tree-sitter"
+	tree_sitter_razor "github.com/alfpricot/tree-sitter-razor-modern/bindings/go"
+)
+
+parser := tree_sitter.NewParser()
+defer parser.Close()
+parser.SetLanguage(tree_sitter.NewLanguage(tree_sitter_razor.Language()))
+tree := parser.Parse([]byte("<p>@DateTime.Now</p>"), nil)
+```
+
+The Rust crate also exports `NODE_TYPES`, `HIGHLIGHTS_QUERY`, and `INJECTIONS_QUERY`, and the Python module exports `HIGHLIGHTS_QUERY` and `INJECTIONS_QUERY` as attributes. [docs/SYNTAX.md](docs/SYNTAX.md) lists the Razor constructs the grammar covers, and [ARCHITECTURE.md](ARCHITECTURE.md) describes how the repository is laid out.
 
 ## C# node types
 

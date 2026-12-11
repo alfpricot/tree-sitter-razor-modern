@@ -8,7 +8,7 @@ Do not open a public issue for a vulnerability that could affect downstream cons
 
 ## Scope
 
-This policy covers the grammar, the generated parser, the external scanner, and the Rust and Node bindings in this repository. Problems in `tree-sitter` itself or in `tree-sitter-c-sharp` belong in those projects.
+This policy covers the grammar, the generated parser, the external scanner, and the Rust, Node, Python, and Go bindings in this repository. Problems in `tree-sitter` itself or in `tree-sitter-c-sharp` belong in those projects.
 
 ## Practices
 
