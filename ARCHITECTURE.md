@@ -2,12 +2,9 @@
 
 This repository is a tree-sitter grammar for ASP.NET Core Razor markup (`.cshtml` and `.razor`). The grammar is written in JavaScript, the tree-sitter CLI generates a C parser from it, and Rust, Node, Python, and Go bindings wrap that parser. It is a maintained fork of an upstream Razor grammar and extends the C# grammar, so code inside Razor blocks is parsed by `tree-sitter-c-sharp`'s own rules.
 
+Its scope is the syntax tree: it owns the Razor rules and the parser and bindings built from them, and produces a tree and nothing else. Compiling Razor and analyzing C# are left to other tools, and the C# rules themselves come from the `tree-sitter-c-sharp` dependency.
+
 The main design choice is that the generated parser is committed. Consumers build from `src/parser.c` and never need the tree-sitter CLI, and CI fails when the committed files differ from what `grammar.js` generates.
-
-## What tree-sitter-razor-modern is not
-
-- It is not a Razor compiler or a C# analyzer. It produces a syntax tree and nothing else.
-- It is not a standalone C# grammar. C# parsing comes from the `tree-sitter-c-sharp` dependency.
 
 ## Major components
 
@@ -45,13 +42,13 @@ The Go package `tree_sitter_razor`: `binding.go` compiles `src/parser.c` and `sr
 
 ### [tools/](tools)
 
-`scanner-drift.mjs` checks that the vendored scanner still begins with the token order of the installed `tree-sitter-c-sharp` scanner and names that version in its header; Verify runs it. `release-policy.mjs` and `package-check.mjs` are no longer run by CI except for `release-policy.test.mjs`: Verify and Release call the same checks from the shared composite actions in [alfpricot/tree-sitter-tools](https://github.com/alfpricot/tree-sitter-tools). They stay for two reasons only: a release re-run of a tag cut before that move runs the tag's own `release.yml`, which reads them from `main`, and they can be run locally. Delete them once no such tag can need a re-run.
+`scanner-drift.mjs` checks that the vendored scanner still begins with the token order of the installed `tree-sitter-c-sharp` scanner and names that version in its header; Verify runs it. `release-policy.mjs` and `package-check.mjs` are older copies of checks that Verify and Release now call from the shared composite actions in [alfpricot/tree-sitter-tools](https://github.com/alfpricot/tree-sitter-tools), and CI runs only `release-policy.test.mjs` against them. They stay for one reason: a release re-run of a tag cut before that move runs the tag's own `release.yml`, which reads them from `main`. Delete them once no such tag can need a re-run.
 
 ## External systems and data flow
 
 - **tree-sitter-c-sharp** (a development dependency in `package.json`): `grammar.js` imports it to extend the C# rules.
 - **crates.io**: the Rust crate is published from `Cargo.toml` by the release workflow.
-- **npm and GitHub Packages**: the Node package is published to the public npm registry, and a copy scoped to the repository owner goes to GitHub Packages. Prebuilt native addons for Linux and Windows are built in the release workflow and shipped inside the tarballs.
+- **npm and GitHub Packages**: the Node package is published to the public npm registry, and a copy scoped to the repository owner goes to GitHub Packages. Prebuilt native addons for 64-bit Linux and Windows are built in the release workflow and shipped inside the tarballs.
 - **PyPI**: the Python wheels (abi3, CPython 3.11 and later, 64-bit Linux and Windows) and an sdist are built for every release, and published through PyPI trusted publishing only while the repository variable `PUBLISH_PYPI` is `true`.
 - **Go module proxy**: Go reads the module straight from the repository's version tags, so the Go binding has no publish step.
 
@@ -59,12 +56,59 @@ A parse runs from a consumer's call into the binding (Rust, Node, Python, or Go)
 
 ## Build, test, release, and deploy
 
-- **Pull requests and pushes to `dev` and `main`**: `verify.yml` (workflow `Verify`) runs on pull requests, pushes to `dev` and `main`, and manual dispatch. Its first job, `changes`, runs on every pull request: it scans the working tree and Git history for secrets with Gitleaks (with `--redact`, so a finding never prints the secret into the log), lints the workflow files with actionlint, checks every YAML file parses, runs the `tools/` script tests, checks that every version manifest that exists (`Cargo.toml`, `package.json`, `tree-sitter.json`, and `pyproject.toml`) carries one version, and decides which build jobs the change needs. The version check, the job plan, the package-contents check, and the final roll-up come from the shared composite actions in [alfpricot/tree-sitter-tools](https://github.com/alfpricot/tree-sitter-tools), called at its moving `v1` tag. The build jobs regenerate the parser and fail on drift in the generated files or the node-kind snapshot, compile the scanner with warnings as errors, lint, type-check, and format-check the JavaScript, check the vendored scanner against `tree-sitter-c-sharp` (`tools/scanner-drift.mjs`), run the corpus, highlight, and example-page checks, report example parse performance in the job summary, fuzz the parser when the scanner or `verify.yml` changes, run `cargo fmt`, `clippy`, and `cargo test`, run `go test ./bindings/go`, check the crate and npm package contents, build the crate at its declared `rust-version` (1.85) when a path it builds from changes, and build and test the Node binding on Linux, and on Windows too when the addon build or the C sources it compiles (including the regenerated `src/parser.c`) change, and on every push to `main` and every manual run. The `python-binding` job builds the sdist, installs it with `tree-sitter~=0.25` and pytest, and runs `pytest bindings/python/tests` on Python 3.15, plus 3.11 when the wheel job is not running; it runs when a path the Python package builds from changes (`bindings/python/`, `pyproject.toml`, `setup.py`, `src/`, `queries/`, `verify.yml`, or the fixture named in `tree-sitter-tools.json`). The `python-wheels` job builds and tests the abi3 wheels with cibuildwheel on Linux and Windows (64-bit) when `pyproject.toml`, `setup.py`, a C file under `bindings/python/`, `verify.yml`, or `release.yml` changes, and on every pull request into `main`. A pull request that changes only docs, `NOTICE`, `CODEOWNERS`, or the Dependabot config skips the build jobs, as does a title or body edit when the last completed run for the same head passed. A draft pull request skips them too, and the final check fails until it is marked ready. That final job rolls everything up into one `Verify` status, which accepts only the skips the `changes` job planned.
-- **Release**: when a promotion lands on `main`, `gala-release.yml` runs gala (configured in `.gala.toml`), which bumps the version in `Cargo.toml`, `package.json`, `tree-sitter.json`, and `pyproject.toml` from Conventional Commits, refreshes `package-lock.json`, regenerates the parser (whose metadata embeds the `tree-sitter.json` version), updates `CHANGELOG.md`, commits and tags the release, pushes both, and fast-forwards `dev` to the release commit. Because `.gala.toml` declares the root Go module, gala refuses a major-version release unless `go.mod`'s module path has the matching `/v<major>` suffix. It runs in the `release` environment; checkout keeps no credential, and only the step that runs gala receives the `RELEASE_DEPLOY_KEY` deploy key, which it uses for the pushes. The workflow then dispatches `release.yml` on the new tag, which re-verifies the tagged commit, builds Node prebuilds for Linux and Windows with the locked `prebuildify`, the WASM grammar, and (in a `python-dist` job, for a tag that has `pyproject.toml` with `[tool.cibuildwheel]`) the Python wheels and sdist, publishes the crate to crates.io and the npm package to npm and GitHub Packages, and creates the GitHub Release with the WASM build and the node-kind snapshot attached. `publish-pypi` publishes the Python distributions only when `PUBLISH_PYPI` is `true`. No registry publish runs unless both prebuilds succeeded, and while `PUBLISH_PYPI` is `true` the crate and npm publishes also wait for the Python build and do not run if it failed, so a prebuild or wheel failure never leaves a version on one registry alone, and the shared `prebuild-check` action fails the job if the tarball lacks either one, because a published version cannot be replaced. The GitHub Release does not wait for PyPI. The release checks (tag resolution, package contents, npm versions, prebuilds) also come from tree-sitter-tools.
-- **Registry credentials**: crates.io, npm, and PyPI are published through trusted publishing (OIDC) from jobs in the `publish` environment (PyPI with `skip-existing`), so the repository stores no registry token; each registry names `release.yml` and the `publish` environment as the package's trusted publisher, so renaming either means updating all of them. GitHub Packages uses the job's `GITHUB_TOKEN`.
-- **Fuzzing**: there is no scheduled fuzz run. Verify fuzzes the parser with `tree-sitter fuzz` whenever a pull request changes `src/scanner.c` or `verify.yml`, which exercises the external scanner's state handling; [CONTRIBUTING.md](CONTRIBUTING.md) shows how to run a longer fuzz locally.
-- **Maintenance**: `cache-cleanup.yml` runs daily (and on demand) and deletes Actions caches belonging to closed pull requests and deleted branches, and Dependabot proposes npm, Cargo, Go module, pip, and GitHub Actions updates weekly against `dev` (pip ignores `tree-sitter`, whose floor is raised by hand).
-- This repository is a library, so nothing is deployed.
+This repository is a library, so nothing is deployed.
+
+### Verify
+
+`verify.yml` (workflow `Verify`) runs on pull requests, pushes to `dev` and `main`, and manual dispatch. The job plan, the version check, the package-contents check, and the final roll-up come from the shared composite actions in [alfpricot/tree-sitter-tools](https://github.com/alfpricot/tree-sitter-tools), called at its moving `v1` tag.
+
+Its first job, `changes`, runs on every event and never skips. It:
+
+- scans the working tree and Git history for secrets with Gitleaks (with `--redact`, so a finding never prints the secret into the log);
+- lints the workflow files with actionlint and checks every YAML file parses;
+- runs the `tools/` script tests;
+- checks that every version manifest that exists (`Cargo.toml`, `package.json`, `tree-sitter.json`, and `pyproject.toml`) carries one version;
+- decides which build jobs the change needs.
+
+On a pull request, the `PR title` job also checks the title is a Conventional Commit. The build jobs are:
+
+- **Grammar, examples, Rust build/test.** Regenerates the parser and fails on drift in the generated files or the node-kind snapshot, compiles the scanner with warnings as errors, and lints, type-checks, and format-checks the JavaScript. It checks the vendored scanner against `tree-sitter-c-sharp` (`tools/scanner-drift.mjs`), runs the corpus, highlight, and example-page checks, and reports example parse performance in the job summary. It then runs `cargo fmt`, `clippy`, `cargo test`, and `go test ./bindings/go`, and checks the crate and npm package contents.
+- **Minimum Rust version.** Builds the crate at its declared `rust-version` (1.85) when a path it builds from changes, and on every push and manual run.
+- **Node binding.** Builds and tests the addon on Linux. It runs on Windows too when the addon build or the C sources it compiles (including the regenerated `src/parser.c`) change, and on every push to `main` and every manual run.
+- **Python binding** (`python-binding`). Builds the sdist, installs it with `tree-sitter~=0.25` and pytest, and runs `pytest bindings/python/tests` on Python 3.15, plus 3.11 when the wheel job is not running. On a pull request it runs when a path the Python package builds from changes (`bindings/python/`, `pyproject.toml`, `setup.py`, `src/`, `queries/`, `verify.yml`, or the fixture named in `tree-sitter-tools.json`); it runs on every push and manual run.
+- **Python wheels** (`python-wheels`). Builds and tests the abi3 wheels with cibuildwheel on 64-bit Linux and Windows when `pyproject.toml`, `setup.py`, a C file under `bindings/python/`, `verify.yml`, or `release.yml` changes, and on every pull request into `main`.
+
+A pull request that changes only markdown files at the root or under `docs/`, `NOTICE`, `CODEOWNERS`, or the Dependabot config skips the build jobs. So does a title or body edit when the last completed run for the same head passed. A draft pull request skips them too, and the final check fails until it is marked ready. That final job rolls everything up into one `Verify` status (`Verify (push)` on a push), which accepts only the skips the `changes` job planned.
+
+There is no scheduled fuzz run. Verify fuzzes the parser with `tree-sitter fuzz` whenever a pull request changes `src/scanner.c` or `verify.yml`, which exercises the external scanner's state handling; [CONTRIBUTING.md](CONTRIBUTING.md) shows how to run a longer fuzz locally.
+
+### Release
+
+`gala-release.yml` (workflow `Gala release`) runs on every push to `main`, which is how a promotion from `dev` lands, and on a manual run from `main`. It runs gala (configured in `.gala.toml`), which:
+
+1. bumps the version in `Cargo.toml`, `package.json`, `tree-sitter.json`, and `pyproject.toml` from Conventional Commits;
+2. refreshes `package-lock.json` and regenerates the parser, whose metadata embeds the `tree-sitter.json` version;
+3. updates `CHANGELOG.md`, commits and tags the release, and pushes both;
+4. fast-forwards `dev` to the release commit.
+
+Because `.gala.toml` declares the root Go module, gala refuses a major-version release unless `go.mod`'s module path has the matching `/v<major>` suffix. The job runs in the `release` environment. Checkout keeps no credential, and only the step that runs gala receives the `RELEASE_DEPLOY_KEY` deploy key, which it uses for the pushes.
+
+The workflow then dispatches `release.yml` (workflow `Release`) on the new tag. That workflow:
+
+- re-verifies the tagged commit;
+- builds Node prebuilds for 64-bit Linux and Windows with the locked `prebuildify`, and the WASM grammar;
+- builds the Python wheels and sdist in a `python-dist` job, for a tag whose `pyproject.toml` has `[tool.cibuildwheel]`;
+- publishes the crate to crates.io and the npm package to npm and GitHub Packages;
+- publishes the Python distributions to PyPI in `publish-pypi`, only when `PUBLISH_PYPI` is `true`;
+- creates the GitHub Release with the WASM build and the node-kind snapshot attached.
+
+A published version cannot be replaced, so no registry publish runs unless both prebuilds succeeded. The crate and npm publishes also wait for the Python build (`needs: python-dist`), and while `PUBLISH_PYPI` is `true` they do not run if it failed. That way a prebuild or wheel failure never leaves a version on one registry alone. The shared `prebuild-check` action also fails the npm and GitHub Packages jobs if the tarball lacks either prebuild. The GitHub Release waits for the crate, npm, and GitHub Packages publishes, but not for PyPI. The release checks (tag resolution, package contents, npm versions, prebuilds) also come from tree-sitter-tools.
+
+crates.io, npm, and PyPI are published through trusted publishing (OIDC) from jobs in the `publish` environment (PyPI with `skip-existing`), so the repository stores no registry token. Each registry names `release.yml` and the `publish` environment as the package's trusted publisher, so renaming either means updating all of them. GitHub Packages uses the job's `GITHUB_TOKEN`.
+
+### Maintenance
+
+`cache-cleanup.yml` runs daily (and on demand) and deletes Actions caches belonging to closed pull requests and deleted branches. Dependabot proposes npm, Cargo, Go module, pip, and GitHub Actions updates weekly against `dev` (pip ignores `tree-sitter`, whose floor is raised by hand).
 
 ## Where things live
 
@@ -77,6 +121,6 @@ A parse runs from a consumer's call into the binding (Rust, Node, Python, or Go)
 | `pyproject.toml`, `setup.py` | Python package metadata and build |
 | `go.mod` | Go module declaration |
 | `test/`, `examples/` | Corpus, highlight, and example-page tests |
-| `tools/` | Scanner-drift check. `package-check.mjs` and `release-policy.mjs` stay only for release re-runs of tags cut before the move to the shared actions, and for local checks |
+| `tools/` | Scanner-drift check. `package-check.mjs` and `release-policy.mjs` stay only for release re-runs of tags cut before the move to the shared actions |
 | `docs/` | Supporting documents |
 | `.github/workflows/` | `Verify`, `Gala release`, `Release`, and cache cleanup workflows |
