@@ -37,7 +37,7 @@ The Node addon: `binding.cc` (built through `binding.gyp`), `index.js`, type dec
 
 ### [tools/](tools)
 
-`scanner-drift.mjs` checks that the vendored scanner still begins with the token order of the installed `tree-sitter-c-sharp` scanner and names that version in its header; Verify runs it. `release-policy.mjs`, `package-check.mjs`, and `prebuild-check.mjs` are no longer run by CI except for their unit tests: Verify and Release call the same checks from the shared composite actions in [alfpricot/tree-sitter-tools](https://github.com/alfpricot/tree-sitter-tools). They stay for two reasons only: a release re-run of a tag cut before that move runs the tag's own `release.yml`, which reads them from `main`, and they can be run locally. Delete them once no such tag can need a re-run.
+`scanner-drift.mjs` checks that the vendored scanner still begins with the token order of the installed `tree-sitter-c-sharp` scanner and names that version in its header; Verify runs it. `release-policy.mjs` and `package-check.mjs` are no longer run by CI except for `release-policy.test.mjs`: Verify and Release call the same checks from the shared composite actions in [alfpricot/tree-sitter-tools](https://github.com/alfpricot/tree-sitter-tools). They stay for two reasons only: a release re-run of a tag cut before that move runs the tag's own `release.yml`, which reads them from `main`, and they can be run locally. Delete them once no such tag can need a re-run.
 
 ## External systems and data flow
 
@@ -65,6 +65,6 @@ A parse runs from a consumer's call into the binding (Rust or Node), through the
 | `queries/` | Highlight and injection queries |
 | `bindings/` | Rust and Node bindings |
 | `test/`, `examples/` | Corpus, highlight, and example-page tests |
-| `tools/` | Scanner-drift check. `package-check.mjs`, `prebuild-check.mjs`, and `release-policy.mjs` stay only for release re-runs of tags cut before the move to the shared actions, and for local checks |
+| `tools/` | Scanner-drift check. `package-check.mjs` and `release-policy.mjs` stay only for release re-runs of tags cut before the move to the shared actions, and for local checks |
 | `docs/` | Supporting documents |
 | `.github/workflows/` | `Verify`, `Gala release`, `Release`, and cache cleanup workflows |

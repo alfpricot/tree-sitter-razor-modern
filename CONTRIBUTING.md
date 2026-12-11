@@ -59,9 +59,9 @@ Releases are cut by gala from the Conventional Commit history when `dev` is prom
 
 - Two environments, `release` and `publish`.
 - The `RELEASE_DEPLOY_KEY` secret moved into the `release` environment (not at repository level), with a matching write deploy key that is a bypass actor on the `main` and `dev` rulesets and the `v*` tag ruleset. The `Gala release` workflow runs in that environment and passes the key only to the step that runs gala.
-- A trusted publisher on crates.io for `tree-sitter-razor-modern` and on npm for `tree-sitter-razor-modern`, each naming this repository, the workflow file `release.yml`, and the environment `publish`. The `Release` workflow exchanges the job's OIDC token for short-lived publish credentials, so no `CARGO_REGISTRY_TOKEN` or `NPM_TOKEN` secret is used; delete those secrets once the trusted publishers are in place. GitHub Packages uses the workflow's own token.
+- A trusted publisher on crates.io for `tree-sitter-razor-modern` and on npm for `tree-sitter-razor-modern`, each naming this repository, the workflow file `release.yml`, and the environment `publish`. The `Release` workflow exchanges the job's OIDC token for short-lived publish credentials, so the current workflow uses no `CARGO_REGISTRY_TOKEN` or `NPM_TOKEN` secret. Keep both secrets anyway while a tag cut before this setup might need a release re-run: such a re-run runs that tag's own `release.yml`, which still reads them. GitHub Packages uses the workflow's own token.
 
-`tools/release-policy.mjs`, `tools/package-check.mjs`, and `tools/prebuild-check.mjs` are kept only for a release re-run of a tag cut before Verify and Release moved to the shared actions (that tag's `release.yml` reads them from `main`) and for local checks. To re-run a publish, dispatch `release.yml` for the tag: `gh workflow run release.yml --ref <tag> -f tag=<tag>`.
+`tools/release-policy.mjs` and `tools/package-check.mjs` are kept only for a release re-run of a tag cut before Verify and Release moved to the shared actions (that tag's `release.yml` reads them from `main`) and for local checks. To re-run a publish, dispatch `release.yml` for the tag: `gh workflow run release.yml --ref <tag> -f tag=<tag>`.
 
 ## Documentation
 
