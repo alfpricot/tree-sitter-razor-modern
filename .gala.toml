@@ -5,7 +5,7 @@
 # publishes.
 kind = "app"
 manager = "cargo"
-# release.yml publishes to crates.io and npm itself, so gala stops after tagging.
+# release.yml publishes every package itself, so gala stops after tagging.
 publish = false
 # release.yml creates the GitHub Release (with the WASM build attached).
 githubRelease = false

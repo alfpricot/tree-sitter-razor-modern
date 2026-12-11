@@ -2,7 +2,7 @@
 
 ## Reporting a problem
 
-A parser crash or hang on some input is a normal GitHub issue: include the input, or a minimized version, and the binding you used (Rust or Node).
+A parser crash or hang on some input is a normal GitHub issue: include the input, or a minimized version, and the binding you used (Rust, Node, Python, or Go).
 
 Do not open a public issue for a vulnerability that could affect downstream consumers before a fix is available.
 
