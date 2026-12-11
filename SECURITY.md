@@ -1,14 +1,18 @@
 # Security policy
 
-## Reporting a problem
+## Reporting a vulnerability
 
-A parser crash or hang on some input is a normal GitHub issue: include the input, or a minimized version, and the binding you used (Rust, Node, Python, or Go).
-
-Do not open a public issue for a vulnerability that could affect downstream consumers before a fix is available.
+Do not open a public issue. Report it privately through [GitHub's private vulnerability reporting](https://github.com/alfpricot/tree-sitter-razor-modern/security/advisories/new), and include what you found, how to reproduce it, and the impact you expect.
 
 ## Scope
 
-This policy covers the grammar, the generated parser, the external scanner, and the Rust, Node, Python, and Go bindings in this repository. Problems in `tree-sitter` itself or in `tree-sitter-c-sharp` belong in those projects.
+This policy covers the grammar, the generated parser, the external scanner, and the packages built from them: the `tree-sitter-razor-modern` crate on crates.io, the `tree-sitter-razor-modern` npm package and its `@alfpricot/tree-sitter-razor-modern` copy on GitHub Packages, the WASM build attached to each GitHub Release, and the Python package and Go module from the first release that ships them. Memory-safety bugs in the parser, the scanner, or a binding, and hangs or runaway memory use on untrusted input, are in scope.
+
+Problems in `tree-sitter` itself or in `tree-sitter-c-sharp` belong in those projects.
+
+## Supported versions
+
+Only the latest release receives fixes. A fix ships as a new release cut from `main`.
 
 ## Practices
 

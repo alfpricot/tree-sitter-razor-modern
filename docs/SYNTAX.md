@@ -16,11 +16,13 @@ The Razor constructs the grammar parses, with a checked box for each one covered
 
 ### Conditionals
 
-- [x] If, elseif, else, switch
+- [x] if, else if, else, switch
 
 ### Looping
 
 - [x] for, foreach, while, do while
+
+### Other blocks
 
 - [x] Compound Using `@using (Html.BeginForm()){}`
 - [x] try, catch, finally
@@ -29,11 +31,12 @@ The Razor constructs the grammar parses, with a checked box for each one covered
 ## Comments
 
 - [x] Razor
-- [x] CSharp
+- [x] C#
 - [x] HTML
 
 ## Directives
 
+- [x] addTagHelper, removeTagHelper, tagHelperPrefix `@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers`
 - [x] Attribute `@attribute [Authorize]` / `@attribute[Route(Constants.CounterRoute)]`
 - [x] code
 - [x] functions (same as code)
@@ -45,7 +48,7 @@ The Razor constructs the grammar parses, with a checked box for each one covered
 - [x] namespace
 - [x] page
 - [x] preservewhitespace
-- [x] renderMode
+- [x] rendermode
 - [x] section
 - [x] typeparam
 - [x] using
@@ -54,9 +57,9 @@ The Razor constructs the grammar parses, with a checked box for each one covered
 
 The grammar is deliberately tolerant, so an `ERROR` node does not mean the input is invalid Razor, and a clean parse does not mean it is valid. These forms are not supported or are only partly supported:
 
-- Text directly after a directive, or at the start of a file, must start with a letter, a digit, or one of `& ! ' $ % + ~ ^ | -`. Text that starts with a double quote, a bracket, a parenthesis, `#`, `*`, `/`, `.`, `<`, `?`, `,` or `:` there is not plain text, although the same text after an element is, for example because those characters can continue a directive's name or start a comment; other characters are not accepted either.
+- Text directly after a directive, or at the start of a file, must start with a letter, a digit, or one of `& ! ' $ % + ~ ^ | -`; no other character is accepted there. Text that starts with a double quote, a bracket, a parenthesis, `#`, `*`, `/`, `.`, `<`, `?`, `,` or `:` is plain text after an element but not in that position, for example because those characters can continue a directive's name or start a comment.
 - The header directives (`@page`, `@model`, `@inherits`, `@typeparam`, and the others that set up a file) are only recognized before the first node, except `@using` and `@inject`, which are accepted anywhere at the top level of a file. The block directives `@code`, `@functions` and `@section` work anywhere. Text directly after one of those late directives has the same start-character limit.
 - An implicit expression does not take generic type arguments, as in Razor; use `@(Method<T>())`.
 - A code block `@{ ... }` is a method body, so it holds statements: `int x = 1;` is a local variable and a method there is a local function. Other class members (properties, constructors, attributed fields) and type declarations are not accepted there, as in Razor, except that a type declaration inside `#if` still parses. `@code` and `@functions` blocks are class bodies, so they hold members only and a statement directly inside one is an error.
-- The `[` or `?[` after an implicit expression starts an index only when a matching `]` follows on the same line, within 4096 characters (brackets inside string and char literals do not count, and the check is skipped inside `script` and `style`); otherwise the bracket is text, so write an index that spans lines inside an explicit expression, `@( ... )`.
+- The `[` or `?[` after an implicit expression starts an index only when a matching `]` follows on the same line, within 4096 characters. Brackets inside string and char literals do not count, and the check is skipped inside `script` and `style`. Otherwise the bracket is text, so write an index that spans lines inside an explicit expression, `@( ... )`.
 - The content of `script` and `style` elements is raw text up to the matching end tag, apart from Razor transitions, and an unterminated `script` runs to the end of the file.
