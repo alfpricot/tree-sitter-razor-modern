@@ -14,12 +14,8 @@ test('every queries/*.scm file compiles against the grammar', async () => {
 
   for (const file of files) {
     const source = readFileSync(`${queriesDir}/${file}`, 'utf8');
-    assert.doesNotThrow(
-      () => new Parser.Query(language, source),
-      (error) => {
-        error.message = `${file}: ${error.message}`;
-        return true;
-      },
-    );
+    // The assertion message names the file, and the failure also carries the
+    // query error's own message.
+    assert.doesNotThrow(() => new Parser.Query(language, source), `${file} does not compile`);
   }
 });
