@@ -171,6 +171,9 @@ jobs:
           node test/generate-node-kinds.mjs
           git diff --exit-code -- test/node-kinds.txt
 
+      - name: Compile the scanner with warnings as errors
+        run: cc -std=c11 -Wall -Wextra -Wpedantic -Werror -fsyntax-only -Isrc src/scanner.c
+
       - name: Lint the grammar JS
         run: npm run lint
 

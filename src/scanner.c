@@ -523,7 +523,7 @@ static bool scan_raw_text(TSLexer *lexer, const char *tag, enum TokenType symbol
         if (lexer->lookahead == '/') {
             advance(lexer);
             const char *c = tag;
-            while (*c != '\0' && towlower(lexer->lookahead) == *c) {
+            while (*c != '\0' && towlower(lexer->lookahead) == (wint_t)(unsigned char)*c) {
                 advance(lexer);
                 c++;
             }
@@ -926,7 +926,7 @@ bool tree_sitter_razor_external_scanner_scan(void *payload, TSLexer *lexer, cons
 
             if (quote_count == current_interpolation->quote_count) {
                 lexer->result_symbol = INTERPOLATION_END_QUOTE;
-                array_pop(&scanner->interpolation_stack);
+                (void)array_pop(&scanner->interpolation_stack);
                 return true;
             }
 
@@ -939,7 +939,7 @@ bool tree_sitter_razor_external_scanner_scan(void *payload, TSLexer *lexer, cons
             advance(lexer);
             if (!is_verbatim(current_interpolation) || lexer->lookahead != '"') {
                 lexer->result_symbol = INTERPOLATION_END_QUOTE;
-                array_pop(&scanner->interpolation_stack);
+                (void)array_pop(&scanner->interpolation_stack);
                 return true;
             }
             // `""` in a verbatim string is an escaped quote: both quotes are string content.
