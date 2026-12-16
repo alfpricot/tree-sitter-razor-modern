@@ -29,7 +29,7 @@ Python:
 pip install tree-sitter-razor-modern
 ```
 
-No release includes the Python binding yet. It ships from the next release, and reaches PyPI once PyPI publishing is turned on for the repository; until then, install from a checkout with `pip install .`. Install it with the `core` extra (`pip install "tree-sitter-razor-modern[core]"`) to also pull in `tree-sitter~=0.25`.
+Install it with the `core` extra (`pip install "tree-sitter-razor-modern[core]"`) to also pull in `tree-sitter~=0.25`.
 
 Go:
 
@@ -37,7 +37,7 @@ Go:
 go get github.com/alfpricot/tree-sitter-razor-modern@latest
 ```
 
-Go reads modules straight from the repository tags, and no release tag contains `go.mod` yet, so this works from the next release on. The package lives in `bindings/go`.
+The package lives in `bindings/go`.
 
 ### Requirements
 
