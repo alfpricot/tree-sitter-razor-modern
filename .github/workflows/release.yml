@@ -216,7 +216,7 @@ jobs:
     needs: [verify, prebuild, python-dist]
     # PyPI and the other registries publish together: a version on one of them
     # cannot be replaced, so none may publish while another is blocked.
-    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.prebuild.result == 'success' && (vars.PUBLISH_PYPI != 'true' || needs.python-dist.result != 'failure') }}
+    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.prebuild.result == 'success' && (vars.PUBLISH_PYPI != 'true' || contains(fromJSON('["success","skipped"]'), needs.python-dist.result)) }}
     environment: publish
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -268,7 +268,7 @@ jobs:
     needs: [verify, prebuild, python-dist]
     # PyPI and the other registries publish together: a version on one of them
     # cannot be replaced, so none may publish while another is blocked.
-    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.prebuild.result == 'success' && (vars.PUBLISH_PYPI != 'true' || needs.python-dist.result != 'failure') }}
+    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.prebuild.result == 'success' && (vars.PUBLISH_PYPI != 'true' || contains(fromJSON('["success","skipped"]'), needs.python-dist.result)) }}
     environment: publish
     # Every prebuild leg must succeed: a published version cannot be replaced,
     # so a rerun could never add the missing binaries to it.
@@ -332,7 +332,7 @@ jobs:
     needs: [verify, prebuild, python-dist]
     # PyPI and the other registries publish together: a version on one of them
     # cannot be replaced, so none may publish while another is blocked.
-    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.prebuild.result == 'success' && (vars.PUBLISH_PYPI != 'true' || needs.python-dist.result != 'failure') }}
+    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.prebuild.result == 'success' && (vars.PUBLISH_PYPI != 'true' || contains(fromJSON('["success","skipped"]'), needs.python-dist.result)) }}
     # Every prebuild leg must succeed: a published version cannot be replaced,
     # so a rerun could never add the missing binaries to it.
     runs-on: ubuntu-latest
@@ -412,7 +412,7 @@ jobs:
           ref: ${{ needs.verify.outputs.commit }}
           persist-credentials: false
       - name: Build and test the wheels
-        uses: pypa/cibuildwheel@f9b966cfadf4109556cadc5bb39ddb72d0ce664e # v4.3.5
+        uses: pypa/cibuildwheel@c00fd09edf27d24e38c7ca523f71e198115bee93 # v4.4.0
         with:
           output-dir: wheelhouse
         env:

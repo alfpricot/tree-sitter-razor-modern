@@ -3,6 +3,7 @@
 [![Verify](https://github.com/alfpricot/tree-sitter-razor-modern/actions/workflows/verify.yml/badge.svg?branch=dev)](https://github.com/alfpricot/tree-sitter-razor-modern/actions/workflows/verify.yml)
 [![crates.io](https://img.shields.io/crates/v/tree-sitter-razor-modern.svg)](https://crates.io/crates/tree-sitter-razor-modern)
 [![npm](https://img.shields.io/npm/v/tree-sitter-razor-modern.svg)](https://www.npmjs.com/package/tree-sitter-razor-modern)
+[![PyPI](https://img.shields.io/pypi/v/tree-sitter-razor-modern.svg)](https://pypi.org/project/tree-sitter-razor-modern/)
 
 A [tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for ASP.NET Core Razor markup (`.cshtml` and `.razor`), with Rust, Node, Python, and Go bindings. It is a maintained fork of [`tris203/tree-sitter-razor`](https://github.com/tris203/tree-sitter-razor), licensed under MIT. Embedded C# is parsed by the C# grammar's own rules, so node kinds inside code blocks match `tree-sitter-c-sharp`.
 
@@ -28,7 +29,7 @@ Python:
 pip install tree-sitter-razor-modern
 ```
 
-No release includes the Python binding yet. It ships from the next release, and reaches PyPI once PyPI publishing is turned on for the repository; until then, install from a checkout with `pip install .`. Install it with the `core` extra (`pip install "tree-sitter-razor-modern[core]"`) to also pull in `tree-sitter~=0.25`.
+Install it with the `core` extra (`pip install "tree-sitter-razor-modern[core]"`) to also pull in `tree-sitter~=0.25`.
 
 Go:
 
@@ -36,7 +37,7 @@ Go:
 go get github.com/alfpricot/tree-sitter-razor-modern@latest
 ```
 
-Go reads modules straight from the repository tags, and no release tag contains `go.mod` yet, so this works from the next release on. The package lives in `bindings/go`.
+The package lives in `bindings/go`.
 
 ### Requirements
 
